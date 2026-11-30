@@ -1,19 +1,21 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Music of My Youth</title>
 
     <style>
+        /* GLOBAL SETTINGS */
+
         :root {
             --wall-color: #F2F1EC;
             --gold: #d4af37;
             --slate-black: #1a1a1a;
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -28,13 +30,13 @@
             align-items: center;
         }
 
+        /* HOME BUTTON */
+
         #homeLink {
             align-self: flex-end;
+            display: inline-block;
             text-decoration: none;
             margin: 0 20px 20px 0;
-        }
-
-        #homeBtn {
             padding: 12px 25px;
             background: white;
             color: black;
@@ -46,9 +48,19 @@
             transition: transform 0.2s ease;
         }
 
-        #homeBtn:hover {
+        #homeLink:hover,
+        #homeLink:focus-visible {
             transform: scale(1.05);
         }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* ALBUM VIEWER FRAME */
 
         .frame-wrapper {
             position: relative;
@@ -56,7 +68,7 @@
             padding: 12px;
             background: white;
             border: 6px solid white;
-            box-shadow: 12px 12px 25px rgba(0,0,0,0.3);
+            box-shadow: 12px 12px 25px rgba(0, 0, 0, 0.3);
         }
 
         .album-viewer {
@@ -68,18 +80,22 @@
             touch-action: pan-y;
         }
 
+        /* ALBUM IMAGE */
+
         .album-viewer img {
             display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
             opacity: 0;
-            transition: opacity 1.2s ease;
+            transition: opacity 0.6s ease;
         }
 
-        .album-viewer.revealed img {
+        .album-viewer.revealed img.loaded {
             opacity: 1;
         }
+
+        /* COMING SOON SCREEN */
 
         .locked-screen {
             position: absolute;
@@ -94,7 +110,7 @@
             font-weight: bold;
             letter-spacing: 5px;
             text-align: center;
-            text-shadow: 0 3px 10px rgba(0,0,0,0.6);
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
             transition: opacity 0.8s ease;
             z-index: 5;
         }
@@ -104,6 +120,8 @@
             pointer-events: none;
         }
 
+        /* NAVIGATION ARROWS */
+
         .nav-button {
             position: absolute;
             top: 50%;
@@ -112,7 +130,7 @@
             height: 55px;
             border: none;
             border-radius: 50%;
-            background: rgba(0,0,0,0.65);
+            background: rgba(0, 0, 0, 0.65);
             color: white;
             font-size: 2rem;
             display: flex;
@@ -123,8 +141,9 @@
             transition: background 0.2s ease, transform 0.2s ease;
         }
 
-        .nav-button:hover {
-            background: rgba(0,0,0,0.85);
+        .nav-button:hover,
+        .nav-button:focus-visible {
+            background: rgba(0, 0, 0, 0.85);
         }
 
         .nav-button.left {
@@ -135,10 +154,7 @@
             right: 18px;
         }
 
-        .nav-button:disabled {
-            opacity: 0.25;
-            cursor: default;
-        }
+        /* ALBUM COUNTER */
 
         .album-counter {
             position: absolute;
@@ -146,13 +162,15 @@
             left: 50%;
             transform: translateX(-50%);
             z-index: 10;
-            background: rgba(0,0,0,0.7);
+            background: rgba(0, 0, 0, 0.7);
             color: white;
             padding: 7px 14px;
             border-radius: 20px;
             font-size: 0.8rem;
             letter-spacing: 1px;
         }
+
+        /* INFORMATION PLAQUE */
 
         .container {
             width: min(90%, 850px);
@@ -162,8 +180,10 @@
             padding: 2rem;
             margin-top: 30px;
             text-align: center;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
         }
+
+        /* TITLE */
 
         h2 {
             margin: 0 0 25px 0;
@@ -172,6 +192,8 @@
             font-size: 2.2rem;
             line-height: 1.2;
         }
+
+        /* DESCRIPTION */
 
         .description {
             max-width: 780px;
@@ -199,6 +221,8 @@
             letter-spacing: 2px;
         }
 
+        /* MEDIUM / LOCATION */
+
         h3 {
             margin: 20px 0 0 0;
             color: var(--gold);
@@ -208,11 +232,13 @@
             font-style: italic;
         }
 
+        /* COUNTDOWN */
+
         .countdown-wrapper {
             width: 100%;
             margin-top: 30px;
             padding: 20px;
-            background: rgba(255,255,255,0.08);
+            background: rgba(255, 255, 255, 0.08);
             border-radius: 12px;
         }
 
@@ -260,6 +286,8 @@
             letter-spacing: 1px;
         }
 
+        /* MOBILE */
+
         @media (max-width: 600px) {
             body {
                 padding: 15px 10px;
@@ -267,9 +295,6 @@
 
             #homeLink {
                 margin: 0 5px 15px 0;
-            }
-
-            #homeBtn {
                 padding: 10px 18px;
                 font-size: 0.9rem;
             }
@@ -332,119 +357,154 @@
 
 <body>
 
-    <a href="index.html" id="homeLink">
-        <button id="homeBtn">Home</button>
-    </a>
+    <!-- HOME BUTTON -->
 
-    <div class="frame-wrapper">
-        <div class="album-viewer" id="albumViewer">
+    <a href="index.html" id="homeLink">Home</a>
 
-            <img
-                src="./album1.jpg"
-                alt="Album 1"
-                class="album-image"
-                id="albumImage"
-            >
+    <main>
 
-            <div class="locked-screen" id="lockedScreen">
-                COMING SOON
-            </div>
+        <!-- ALBUM ARTWORK VIEWER -->
 
-            <button
-                class="nav-button left"
-                id="prevButton"
-                aria-label="Previous album"
-            >
-                &#8249;
-            </button>
+        <div class="frame-wrapper">
 
-            <button
-                class="nav-button right"
-                id="nextButton"
-                aria-label="Next album"
-            >
-                &#8250;
-            </button>
+            <div class="album-viewer" id="albumViewer">
 
-            <div class="album-counter" id="albumCounter">
-                1 / 9
+                <!-- ALBUM IMAGE -->
+
+                <img
+                    src="album1.jpg"
+                    alt="Album 1"
+                    class="album-image"
+                    id="albumImage"
+                >
+
+                <!-- COMING SOON -->
+
+                <div class="locked-screen" id="lockedScreen">
+                    COMING SOON
+                </div>
+
+                <!-- PREVIOUS BUTTON -->
+
+                <button
+                    type="button"
+                    class="nav-button left"
+                    id="prevButton"
+                    aria-label="Previous album"
+                >
+                    ‹
+                </button>
+
+                <!-- NEXT BUTTON -->
+
+                <button
+                    type="button"
+                    class="nav-button right"
+                    id="nextButton"
+                    aria-label="Next album"
+                >
+                    ›
+                </button>
+
+                <!-- ALBUM COUNTER -->
+
+                <div class="album-counter" id="albumCounter">
+                    1 / 9
+                </div>
+
             </div>
 
         </div>
-    </div>
 
-    <div class="container">
+        <!-- INFORMATION -->
 
-        <h2>The Music of My Youth</h2>
+        <section class="container" aria-labelledby="pieceTitle">
 
-        <div class="description">
-
-            <p>Music has a way of taking us back.</p>
-
-            <p>
-                A song can bring back a person, a place, a summer,
-                a first car, a first love, or a moment we haven't
-                thought about in years.
-            </p>
-
-            <p>
-                The albums in this piece are part of the soundtrack
-                of my youth — records that meant something to me
-                and helped shape the person I became.
-            </p>
-
-            <p class="emphasis">
+            <h2 id="pieceTitle">
                 The Music of My Youth
-            </p>
+            </h2>
 
-            <p>
-                Each album was chosen for a reason. As this piece
-                comes together, I will share the stories behind
-                the records and why each one holds a place in
-                my memory.
-            </p>
+            <div class="description">
 
-        </div>
+                <p>
+                    Music has a way of taking us back.
+                </p>
 
-        <h3>
-            Print and Acrylic
-            <br>
-            San Francisco California
-        </h3>
+                <p>
+                    A song can bring back a person, a place, a summer, a first car, a first love, or a moment we haven't thought about in years.
+                </p>
 
-        <div class="countdown-wrapper" id="countdownWrapper">
+                <p>
+                    The albums in this piece are part of the soundtrack of my youth — records that meant something to me and helped shape the person I became.
+                </p>
 
-            <p class="deadline-label">REVEAL IN:</p>
+                <p class="emphasis">
+                    The Music of My Youth
+                </p>
 
-            <div class="countdown" id="countdown">
+                <p>
+                    Each album was chosen for a reason. As this piece comes together, I will share the stories behind the records and why each one holds a place in my memory.
+                </p>
 
-                <div class="time-box">
-                    <span id="days">00</span>
-                    <span class="label">Days</span>
-                </div>
+            </div>
 
-                <div class="time-box">
-                    <span id="hours">00</span>
-                    <span class="label">Hours</span>
-                </div>
+            <h3>
+                Print and Acrylic
+                <br>
+                San Francisco California
+            </h3>
 
-                <div class="time-box">
-                    <span id="minutes">00</span>
-                    <span class="label">Minutes</span>
-                </div>
+            <!-- COUNTDOWN -->
 
-                <div class="time-box">
-                    <span id="seconds">00</span>
-                    <span class="label">Seconds</span>
+            <div class="countdown-wrapper" id="countdownWrapper">
+
+                <p class="deadline-label">
+                    REVEAL IN:
+                </p>
+
+                <div class="countdown" id="countdown">
+
+                    <div class="time-box">
+                        <span id="days">00</span>
+                        <span class="label">Days</span>
+                    </div>
+
+                    <div class="time-box">
+                        <span id="hours">00</span>
+                        <span class="label">Hours</span>
+                    </div>
+
+                    <div class="time-box">
+                        <span id="minutes">00</span>
+                        <span class="label">Minutes</span>
+                    </div>
+
+                    <div class="time-box">
+                        <span id="seconds">00</span>
+                        <span class="label">Seconds</span>
+                    </div>
+
                 </div>
 
             </div>
-        </div>
-    </div>
+
+        </section>
+
+    </main>
+
+    <!-- JAVASCRIPT -->
 
     <script>
 
-        /* REVEAL DATE */
+        /* ============================================================
+           REVEAL DATE — CHANGE THIS HERE
+
+           CURRENT REVEAL DATE:
+           NOVEMBER 14, 2026
+           11:59:59 PM
+
+           JavaScript months start at ZERO (10 = November).
+        ============================================================ */
 
         const REVEAL_DATE = new Date(
             2026,
@@ -456,132 +516,111 @@
         );
 
 
-        /* ALBUM FILES — SAME GITHUB DIRECTORY */
+        /* ============================================================
+           IMAGE FOLDER PATH
 
-        const albums = [
-            "./album1.jpg",
-            "./album2.jpg",
-            "./album3.jpg",
-            "./album4.jpg",
-            "./album5.jpg",
-            "./album6.jpg",
-            "./album7.jpg",
-            "./album8.jpg",
-            "./album9.jpg"
+           Use "" if the HTML file and album1.jpg–album9.jpg are in
+           the exact same folder.
+           Use "../" if the HTML file is in a subfolder and the
+           images are one level up.
+        ============================================================ */
+
+        const IMAGE_BASE_PATH = "";
+
+
+        /* ============================================================
+           ALBUM FILES
+        ============================================================ */
+
+        const albumFiles = [
+            "album1.jpg",
+            "album2.jpg",
+            "album3.jpg",
+            "album4.jpg",
+            "album5.jpg",
+            "album6.jpg",
+            "album7.jpg",
+            "album8.jpg",
+            "album9.jpg"
         ];
+
+        const albums = albumFiles.map(file => `${IMAGE_BASE_PATH}${file}`);
 
 
         /* ALBUM VIEWER */
 
         let currentAlbum = 0;
+        let isRevealed = false;
+        let touchStartX = 0;
+        let touchEndX = 0;
 
-        const albumViewer =
-            document.getElementById("albumViewer");
+        const albumViewer = document.getElementById("albumViewer");
+        const albumImage = document.getElementById("albumImage");
+        const prevButton = document.getElementById("prevButton");
+        const nextButton = document.getElementById("nextButton");
+        const albumCounter = document.getElementById("albumCounter");
+        const countdownWrapper = document.getElementById("countdownWrapper");
 
-        const albumImage =
-            document.getElementById("albumImage");
+        albumImage.addEventListener("load", () => {
+            albumImage.classList.add("loaded");
+        });
 
-        const lockedScreen =
-            document.getElementById("lockedScreen");
-
-        const prevButton =
-            document.getElementById("prevButton");
-
-        const nextButton =
-            document.getElementById("nextButton");
-
-        const albumCounter =
-            document.getElementById("albumCounter");
+        albumImage.addEventListener("error", () => {
+            console.error("Failed to load image:", albumImage.src);
+            albumImage.classList.add("loaded");
+        });
 
 
         /* CHANGE ALBUM */
 
         function showAlbum(index) {
-
-            currentAlbum = index;
-
+            currentAlbum = (index + albums.length) % albums.length;
+            albumImage.classList.remove("loaded");
             albumImage.src = albums[currentAlbum];
-
-            albumImage.alt = "Album " + (currentAlbum + 1);
-
-            albumCounter.textContent =
-                (currentAlbum + 1) + " / " + albums.length;
-
-            prevButton.disabled = false;
-            nextButton.disabled = false;
-
+            albumImage.alt = `Album ${currentAlbum + 1}`;
+            albumCounter.textContent = `${currentAlbum + 1} / ${albums.length}`;
         }
 
 
         /* NEXT ALBUM */
 
         function nextAlbum() {
-
-            currentAlbum =
-                (currentAlbum + 1) % albums.length;
-
-            showAlbum(currentAlbum);
-
+            showAlbum(currentAlbum + 1);
         }
 
 
         /* PREVIOUS ALBUM */
 
         function previousAlbum() {
-
-            currentAlbum =
-                (currentAlbum - 1 + albums.length) % albums.length;
-
-            showAlbum(currentAlbum);
-
+            showAlbum(currentAlbum - 1);
         }
 
 
         /* BUTTON EVENTS */
 
         nextButton.addEventListener("click", nextAlbum);
-
         prevButton.addEventListener("click", previousAlbum);
 
 
         /* KEYBOARD NAVIGATION */
 
-        document.addEventListener("keydown", function(event) {
-
+        document.addEventListener("keydown", (event) => {
             if (event.key === "ArrowRight") {
                 nextAlbum();
-            }
-
-            if (event.key === "ArrowLeft") {
+            } else if (event.key === "ArrowLeft") {
                 previousAlbum();
             }
-
         });
 
 
         /* SWIPE NAVIGATION */
 
-        let touchStartX = 0;
-        let touchEndX = 0;
-
-        albumViewer.addEventListener("touchstart", function(event) {
-
+        albumViewer.addEventListener("touchstart", (event) => {
             touchStartX = event.changedTouches[0].screenX;
-
         }, { passive: true });
 
-
-        albumViewer.addEventListener("touchend", function(event) {
-
+        albumViewer.addEventListener("touchend", (event) => {
             touchEndX = event.changedTouches[0].screenX;
-
-            handleSwipe();
-
-        }, { passive: true });
-
-
-        function handleSwipe() {
-
             const swipeDistance = touchEndX - touchStartX;
 
             if (Math.abs(swipeDistance) < 50) {
@@ -590,102 +629,54 @@
 
             if (swipeDistance < 0) {
                 nextAlbum();
-            }
-
-            if (swipeDistance > 0) {
+            } else {
                 previousAlbum();
             }
-
-        }
+        }, { passive: true });
 
 
         /* REVEAL ARTWORK */
 
         function revealArtwork() {
-
+            if (isRevealed) return;
+            isRevealed = true;
             albumViewer.classList.add("revealed");
-
-            const countdownWrapper =
-                document.getElementById("countdownWrapper");
-
             countdownWrapper.innerHTML = `
                 <div class="reveal-message">
                     ARTWORK REVEALED
                 </div>
             `;
-
         }
 
 
         /* COUNTDOWN */
 
         function updateCountdown() {
-
-            const now = new Date().getTime();
-
-            const distance = REVEAL_DATE.getTime() - now;
+            const distance = REVEAL_DATE.getTime() - Date.now();
 
             if (distance <= 0) {
-
                 revealArtwork();
-
                 clearInterval(countdownTimer);
-
                 return;
-
             }
 
-            const days = Math.floor(
-                distance / (1000 * 60 * 60 * 24)
-            );
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-            const hours = Math.floor(
-                (distance % (1000 * 60 * 60 * 24)) /
-                (1000 * 60 * 60)
-            );
-
-            const minutes = Math.floor(
-                (distance % (1000 * 60 * 60)) /
-                (1000 * 60)
-            );
-
-            const seconds = Math.floor(
-                (distance % (1000 * 60)) / 1000
-            );
-
-            document.getElementById("days").textContent =
-                String(days).padStart(2, "0");
-
-            document.getElementById("hours").textContent =
-                String(hours).padStart(2, "0");
-
-            document.getElementById("minutes").textContent =
-                String(minutes).padStart(2, "0");
-
-            document.getElementById("seconds").textContent =
-                String(seconds).padStart(2, "0");
-
+            document.getElementById("days").textContent = String(days).padStart(2, "0");
+            document.getElementById("hours").textContent = String(hours).padStart(2, "0");
+            document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
+            document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
         }
 
 
         /* START */
 
         showAlbum(0);
-
-        // Initialize the timer before calling updateCountdown.
-        const countdownTimer = setInterval(
-            updateCountdown,
-            1000
-        );
-
+        const countdownTimer = setInterval(updateCountdown, 1000);
         updateCountdown();
-
-
-        /* INITIAL REVEAL CHECK */
-
-        if (new Date().getTime() >= REVEAL_DATE.getTime()) {
-            revealArtwork();
-        }
 
     </script>
 
