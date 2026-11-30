@@ -2,900 +2,379 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Music of My Youth</title>
 
-
     <style>
-
-        /* ============================================================
-           GLOBAL SETTINGS
-           ============================================================ */
+        /* GLOBAL SETTINGS */
 
         :root {
-
             --wall-color: #F2F1EC;
-
             --gold: #d4af37;
-
             --slate-black: #1a1a1a;
-
         }
-
 
         * {
-
             box-sizing: border-box;
-
         }
-
 
         body {
-
-            background-color:
-                var(--wall-color);
-
-            min-height:
-                100vh;
-
-            margin:
-                0;
-
-            padding:
-                30px 20px;
-
-            font-family:
-                Arial,
-                sans-serif;
-
-            display:
-                flex;
-
-            flex-direction:
-                column;
-
-            align-items:
-                center;
-
+            background-color: var(--wall-color);
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 20px;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
-
-
-        /* ============================================================
-           HOME BUTTON
-           ============================================================ */
+        /* HOME BUTTON */
 
         #homeLink {
-
-            align-self:
-                flex-end;
-
-            text-decoration:
-                none;
-
-            margin:
-                0 20px 20px 0;
-
+            align-self: flex-end;
+            text-decoration: none;
+            margin: 0 20px 20px 0;
         }
-
 
         #homeBtn {
-
-            padding:
-                12px 25px;
-
-            background:
-                white;
-
-            color:
-                black;
-
-            border:
-                3px solid black;
-
-            border-radius:
-                12px;
-
-            font-weight:
-                bold;
-
-            font-size:
-                1rem;
-
-            cursor:
-                pointer;
-
-            transition:
-                transform 0.2s ease;
-
+            padding: 12px 25px;
+            background: white;
+            color: black;
+            border: 3px solid black;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
         }
-
 
         #homeBtn:hover {
-
-            transform:
-                scale(1.05);
-
+            transform: scale(1.05);
         }
 
-
-
-        /* ============================================================
-           ALBUM VIEWER FRAME
-           ============================================================ */
+        /* ALBUM VIEWER FRAME */
 
         .frame-wrapper {
-
-            position:
-                relative;
-
-            width:
-                min(90vw, 900px);
-
-            padding:
-                12px;
-
-            background:
-                white;
-
-            border:
-                6px solid white;
-
-            box-shadow:
-                12px 12px 25px rgba(0,0,0,0.3);
-
+            position: relative;
+            width: min(90vw, 900px);
+            padding: 12px;
+            background: white;
+            border: 6px solid white;
+            box-shadow: 12px 12px 25px rgba(0,0,0,0.3);
         }
-
 
         .album-viewer {
-
-            position:
-                relative;
-
-            width:
-                100%;
-
-            aspect-ratio:
-                1 / 1;
-
-            background:
-                #222;
-
-            overflow:
-                hidden;
-
-            touch-action:
-                pan-y;
-
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #222;
+            overflow: hidden;
+            touch-action: pan-y;
         }
 
-
-        /* ============================================================
-           ALBUM IMAGE
-           ============================================================ */
+        /* ALBUM IMAGE */
 
         .album-viewer img {
-
-            display:
-                block;
-
-            width:
-                100%;
-
-            height:
-                100%;
-
-            object-fit:
-                cover;
-
-            opacity:
-                0;
-
-            transition:
-                opacity 1.2s ease;
-
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1.2s ease;
         }
-
 
         .album-viewer.revealed img {
-
-            opacity:
-                1;
-
+            opacity: 1;
         }
 
-
-
-        /* ============================================================
-           COMING SOON SCREEN
-           ============================================================ */
+        /* COMING SOON SCREEN */
 
         .locked-screen {
-
-            position:
-                absolute;
-
-            inset:
-                0;
-
-            display:
-                flex;
-
-            align-items:
-                center;
-
-            justify-content:
-                center;
-
-            background:
-                #222;
-
-            color:
-                var(--gold);
-
-            font-family:
-                "Times New Roman",
-                serif;
-
-            font-size:
-                clamp(2rem, 5vw, 4rem);
-
-            font-weight:
-                bold;
-
-            letter-spacing:
-                5px;
-
-            text-align:
-                center;
-
-            text-shadow:
-                0 3px 10px rgba(0,0,0,0.6);
-
-            transition:
-                opacity 0.8s ease;
-
-            z-index:
-                5;
-
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #222;
+            color: var(--gold);
+            font-family: "Times New Roman", serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: bold;
+            letter-spacing: 5px;
+            text-align: center;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.6);
+            transition: opacity 0.8s ease;
+            z-index: 5;
         }
-
 
         .album-viewer.revealed .locked-screen {
-
-            opacity:
-                0;
-
-            pointer-events:
-                none;
-
+            opacity: 0;
+            pointer-events: none;
         }
 
-
-
-        /* ============================================================
-           NAVIGATION ARROWS
-           ============================================================ */
+        /* NAVIGATION ARROWS */
 
         .nav-button {
-
-            position:
-                absolute;
-
-            top:
-                50%;
-
-            transform:
-                translateY(-50%);
-
-            width:
-                55px;
-
-            height:
-                55px;
-
-            border:
-                none;
-
-            border-radius:
-                50%;
-
-            background:
-                rgba(0,0,0,0.65);
-
-            color:
-                white;
-
-            font-size:
-                2rem;
-
-            display:
-                flex;
-
-            align-items:
-                center;
-
-            justify-content:
-                center;
-
-            cursor:
-                pointer;
-
-            z-index:
-                10;
-
-            transition:
-                background 0.2s ease,
-                transform 0.2s ease;
-
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 55px;
+            height: 55px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.65);
+            color: white;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: background 0.2s ease, transform 0.2s ease;
         }
-
 
         .nav-button:hover {
-
-            background:
-                rgba(0,0,0,0.85);
-
+            background: rgba(0,0,0,0.85);
         }
-
 
         .nav-button.left {
-
-            left:
-                18px;
-
+            left: 18px;
         }
-
 
         .nav-button.right {
-
-            right:
-                18px;
-
+            right: 18px;
         }
-
 
         .nav-button:disabled {
-
-            opacity:
-                0.25;
-
-            cursor:
-                default;
-
+            opacity: 0.25;
+            cursor: default;
         }
 
-
-
-        /* ============================================================
-           ALBUM COUNTER
-           ============================================================ */
+        /* ALBUM COUNTER */
 
         .album-counter {
-
-            position:
-                absolute;
-
-            bottom:
-                15px;
-
-            left:
-                50%;
-
-            transform:
-                translateX(-50%);
-
-            z-index:
-                10;
-
-            background:
-                rgba(0,0,0,0.7);
-
-            color:
-                white;
-
-            padding:
-                7px 14px;
-
-            border-radius:
-                20px;
-
-            font-size:
-                0.8rem;
-
-            letter-spacing:
-                1px;
-
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
         }
 
-
-
-        /* ============================================================
-           INFORMATION PLAQUE
-           ============================================================ */
+        /* INFORMATION PLAQUE */
 
         .container {
-
-            width:
-                min(90%, 850px);
-
-            background:
-                var(--slate-black);
-
-            border:
-                1px solid var(--gold);
-
-            border-top:
-                4px solid var(--gold);
-
-            padding:
-                2rem;
-
-            margin-top:
-                30px;
-
-            text-align:
-                center;
-
-            box-shadow:
-                0 10px 25px rgba(0,0,0,0.4);
-
+            width: min(90%, 850px);
+            background: var(--slate-black);
+            border: 1px solid var(--gold);
+            border-top: 4px solid var(--gold);
+            padding: 2rem;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
         }
 
-
-
-        /* ============================================================
-           TITLE
-           ============================================================ */
+        /* TITLE */
 
         h2 {
-
-            margin:
-                0 0 25px 0;
-
-            color:
-                #fdfdfb;
-
-            font-family:
-                "Times New Roman",
-                serif;
-
-            font-size:
-                2.2rem;
-
-            line-height:
-                1.2;
-
+            margin: 0 0 25px 0;
+            color: #fdfdfb;
+            font-family: "Times New Roman", serif;
+            font-size: 2.2rem;
+            line-height: 1.2;
         }
 
-
-
-        /* ============================================================
-           DESCRIPTION
-           ============================================================ */
+        /* DESCRIPTION */
 
         .description {
-
-            max-width:
-                780px;
-
-            margin:
-                0 auto;
-
-            color:
-                #eeeeee;
-
-            font-family:
-                "Times New Roman",
-                serif;
-
-            font-size:
-                1.1rem;
-
-            line-height:
-                1.65;
-
+            max-width: 780px;
+            margin: 0 auto;
+            color: #eeeeee;
+            font-family: "Times New Roman", serif;
+            font-size: 1.1rem;
+            line-height: 1.65;
         }
-
 
         .description p {
-
-            margin:
-                0 0 20px 0;
-
+            margin: 0 0 20px 0;
         }
-
 
         .description .quote {
-
-            color:
-                var(--gold);
-
-            font-style:
-                italic;
-
-            font-size:
-                1.25rem;
-
+            color: var(--gold);
+            font-style: italic;
+            font-size: 1.25rem;
         }
-
 
         .description .emphasis {
-
-            color:
-                var(--gold);
-
-            font-size:
-                1.5rem;
-
-            font-weight:
-                bold;
-
-            letter-spacing:
-                2px;
-
+            color: var(--gold);
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
         }
 
-
-
-        /* ============================================================
-           MEDIUM / LOCATION
-           ============================================================ */
+        /* MEDIUM / LOCATION */
 
         h3 {
-
-            margin:
-                20px 0 0 0;
-
-            color:
-                var(--gold);
-
-            font-family:
-                Garamond,
-                "Times New Roman",
-                serif;
-
-            font-size:
-                1.1rem;
-
-            line-height:
-                1.5;
-
-            font-style:
-                italic;
-
+            margin: 20px 0 0 0;
+            color: var(--gold);
+            font-family: Garamond, "Times New Roman", serif;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            font-style: italic;
         }
 
-
-
-        /* ============================================================
-           COUNTDOWN
-           ============================================================ */
+        /* COUNTDOWN */
 
         .countdown-wrapper {
-
-            width:
-                100%;
-
-            margin-top:
-                30px;
-
-            padding:
-                20px;
-
-            background:
-                rgba(255,255,255,0.08);
-
-            border-radius:
-                12px;
-
+            width: 100%;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
         }
-
 
         .deadline-label {
-
-            margin:
-                0 0 12px 0;
-
-            color:
-                #cccccc;
-
-            font-size:
-                0.7rem;
-
-            letter-spacing:
-                3px;
-
+            margin: 0 0 12px 0;
+            color: #cccccc;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
         }
-
 
         .countdown {
-
-            display:
-                flex;
-
-            justify-content:
-                center;
-
-            align-items:
-                center;
-
-            gap:
-                25px;
-
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
         }
-
 
         .time-box {
-
-            min-width:
-                70px;
-
-            display:
-                flex;
-
-            flex-direction:
-                column;
-
-            align-items:
-                center;
-
+            min-width: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
-
 
         .time-box span:first-child {
-
-            color:
-                white;
-
-            font-family:
-                "Courier New",
-                monospace;
-
-            font-size:
-                1.8rem;
-
-            font-weight:
-                bold;
-
+            color: white;
+            font-family: "Courier New", monospace;
+            font-size: 1.8rem;
+            font-weight: bold;
         }
-
 
         .time-box .label {
-
-            margin-top:
-                4px;
-
-            color:
-                #aaaaaa;
-
-            font-size:
-                0.6rem;
-
-            text-transform:
-                uppercase;
-
-            letter-spacing:
-                1px;
-
+            margin-top: 4px;
+            color: #aaaaaa;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
-
 
         .reveal-message {
-
-            color:
-                var(--gold);
-
-            font-family:
-                "Times New Roman",
-                serif;
-
-            font-size:
-                1.3rem;
-
-            font-weight:
-                bold;
-
-            letter-spacing:
-                1px;
-
+            color: var(--gold);
+            font-family: "Times New Roman", serif;
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: 1px;
         }
 
-
-
-        /* ============================================================
-           MOBILE
-           ============================================================ */
+        /* MOBILE */
 
         @media (max-width: 600px) {
 
             body {
-
-                padding:
-                    15px 10px;
-
+                padding: 15px 10px;
             }
-
 
             #homeLink {
-
-                margin:
-                    0 5px 15px 0;
-
+                margin: 0 5px 15px 0;
             }
-
 
             #homeBtn {
-
-                padding:
-                    10px 18px;
-
-                font-size:
-                    0.9rem;
-
+                padding: 10px 18px;
+                font-size: 0.9rem;
             }
-
 
             .frame-wrapper {
-
-                width:
-                    96vw;
-
-                padding:
-                    4px;
-
-                border:
-                    4px solid white;
-
+                width: 96vw;
+                padding: 4px;
+                border: 4px solid white;
             }
-
 
             .container {
-
-                width:
-                    96%;
-
-                padding:
-                    1.3rem;
-
+                width: 96%;
+                padding: 1.3rem;
             }
-
 
             h2 {
-
-                font-size:
-                    1.7rem;
-
+                font-size: 1.7rem;
             }
-
 
             .description {
-
-                font-size:
-                    1rem;
-
+                font-size: 1rem;
             }
-
 
             .description .quote {
-
-                font-size:
-                    1.1rem;
-
+                font-size: 1.1rem;
             }
-
 
             .nav-button {
-
-                width:
-                    45px;
-
-                height:
-                    45px;
-
-                font-size:
-                    1.5rem;
-
+                width: 45px;
+                height: 45px;
+                font-size: 1.5rem;
             }
-
 
             .nav-button.left {
-
-                left:
-                    10px;
-
+                left: 10px;
             }
-
 
             .nav-button.right {
-
-                right:
-                    10px;
-
+                right: 10px;
             }
-
 
             .countdown {
-
-                gap:
-                    8px;
-
+                gap: 8px;
             }
-
 
             .time-box {
-
-                min-width:
-                    50px;
-
+                min-width: 50px;
             }
-
 
             .time-box span:first-child {
-
-                font-size:
-                    1.3rem;
-
+                font-size: 1.3rem;
             }
-
 
             .time-box .label {
-
-                font-size:
-                    0.5rem;
-
+                font-size: 0.5rem;
             }
-
         }
 
     </style>
-
 </head>
-
-
 
 <body>
 
+    <!-- HOME BUTTON -->
 
-    <!-- ============================================================
-         HOME BUTTON
-         ============================================================ -->
-
-    <a
-        href="index.html"
-        id="homeLink"
-    >
-
+    <a href="index.html" id="homeLink">
         <button id="homeBtn">
             Home
         </button>
-
     </a>
 
-
-
-    <!-- ============================================================
-         ALBUM ARTWORK VIEWER
-         ============================================================ -->
+    <!-- ALBUM ARTWORK VIEWER -->
 
     <div class="frame-wrapper">
 
-        <div
-            class="album-viewer"
-            id="albumViewer"
-        >
+        <div class="album-viewer" id="albumViewer">
 
-
-            <!-- ====================================================
-                 ALBUM 1
-                 ==================================================== -->
+            <!-- ALBUM 1 -->
 
             <img
                 src="album1.jpg"
@@ -904,242 +383,129 @@
                 id="albumImage"
             >
 
+            <!-- COMING SOON -->
 
-            <!-- ====================================================
-                 COMING SOON
-                 ==================================================== -->
-
-            <div
-                class="locked-screen"
-                id="lockedScreen"
-            >
-
+            <div class="locked-screen" id="lockedScreen">
                 COMING SOON
-
             </div>
 
-
-            <!-- ====================================================
-                 PREVIOUS BUTTON
-                 ==================================================== -->
+            <!-- PREVIOUS BUTTON -->
 
             <button
                 class="nav-button left"
                 id="prevButton"
                 aria-label="Previous album"
             >
-
                 &#8249;
-
             </button>
 
-
-            <!-- ====================================================
-                 NEXT BUTTON
-                 ==================================================== -->
+            <!-- NEXT BUTTON -->
 
             <button
                 class="nav-button right"
                 id="nextButton"
                 aria-label="Next album"
             >
-
                 &#8250;
-
             </button>
 
+            <!-- ALBUM COUNTER -->
 
-            <!-- ====================================================
-                 ALBUM COUNTER
-                 ==================================================== -->
-
-            <div
-                class="album-counter"
-                id="albumCounter"
-            >
-
+            <div class="album-counter" id="albumCounter">
                 1 / 9
-
             </div>
-
 
         </div>
 
     </div>
 
-
-
-    <!-- ============================================================
-         INFORMATION
-         ============================================================ -->
+    <!-- INFORMATION -->
 
     <div class="container">
-
 
         <h2>
             The Music of My Youth
         </h2>
 
-
         <div class="description">
-
 
             <p>
                 Music has a way of taking us back.
             </p>
 
-
             <p>
                 A song can bring back a person, a place, a summer, a first car, a first love, or a moment we haven't thought about in years.
             </p>
-
 
             <p>
                 The albums in this piece are part of the soundtrack of my youth — records that meant something to me and helped shape the person I became.
             </p>
 
-
             <p class="emphasis">
                 The Music of My Youth
             </p>
-
 
             <p>
                 Each album was chosen for a reason. As this piece comes together, I will share the stories behind the records and why each one holds a place in my memory.
             </p>
 
-
         </div>
 
-
         <h3>
-
             Print and Acrylic
-
             <br>
-
             San Francisco California
-
         </h3>
 
+        <!-- COUNTDOWN -->
 
-
-        <!-- ========================================================
-             COUNTDOWN
-             ======================================================== -->
-
-        <div
-            class="countdown-wrapper"
-            id="countdownWrapper"
-        >
-
+        <div class="countdown-wrapper" id="countdownWrapper">
 
             <p class="deadline-label">
                 REVEAL IN:
             </p>
 
-
-            <div
-                class="countdown"
-                id="countdown"
-            >
-
+            <div class="countdown" id="countdown">
 
                 <div class="time-box">
-
-                    <span id="days">
-                        00
-                    </span>
-
-                    <span class="label">
-                        Days
-                    </span>
-
+                    <span id="days">00</span>
+                    <span class="label">Days</span>
                 </div>
-
 
                 <div class="time-box">
-
-                    <span id="hours">
-                        00
-                    </span>
-
-                    <span class="label">
-                        Hours
-                    </span>
-
+                    <span id="hours">00</span>
+                    <span class="label">Hours</span>
                 </div>
-
 
                 <div class="time-box">
-
-                    <span id="minutes">
-                        00
-                    </span>
-
-                    <span class="label">
-                        Minutes
-                    </span>
-
+                    <span id="minutes">00</span>
+                    <span class="label">Minutes</span>
                 </div>
-
 
                 <div class="time-box">
-
-                    <span id="seconds">
-                        00
-                    </span>
-
-                    <span class="label">
-                        Seconds
-                    </span>
-
+                    <span id="seconds">00</span>
+                    <span class="label">Seconds</span>
                 </div>
-
 
             </div>
 
         </div>
 
-
     </div>
 
-
-
-    <!-- ============================================================
-         JAVASCRIPT
-         ============================================================ -->
+    <!-- JAVASCRIPT -->
 
     <script>
 
-
         /* ============================================================
-           🔴🔴🔴 REVEAL DATE — CHANGE THIS HERE 🔴🔴🔴
+           REVEAL DATE — CHANGE THIS HERE
 
            CURRENT REVEAL DATE:
-
            NOVEMBER 14, 2026
            11:59:59 PM
 
-           THIS IS THE ONLY DATE YOU NEED TO CHANGE.
-
-           JavaScript months start at ZERO:
-
-           January   = 0
-           February  = 1
-           March     = 2
-           April     = 3
-           May       = 4
-           June      = 5
-           July      = 6
-           August    = 7
-           September = 8
-           October   = 9
-           November  = 10
-           December  = 11
-
+           JavaScript months start at ZERO.
         ============================================================ */
-
 
         const REVEAL_DATE = new Date(
             2026,
@@ -1151,9 +517,8 @@
         );
 
 
-
         /* ============================================================
-           🔴🔴🔴 ALBUM FILES — CHANGE THESE IF NEEDED 🔴🔴🔴
+           ALBUM FILES
 
            Upload these 9 files into the SAME folder as this HTML file:
 
@@ -1166,122 +531,71 @@
            album7.jpg
            album8.jpg
            album9.jpg
-
-           You can change the filenames below if your files
-           have different names.
-
         ============================================================ */
-
 
         const albums = [
 
             "album1.jpg",
-
             "album2.jpg",
-
             "album3.jpg",
-
             "album4.jpg",
-
             "album5.jpg",
-
             "album6.jpg",
-
             "album7.jpg",
-
             "album8.jpg",
-
             "album9.jpg"
 
         ];
 
 
-
-        /* ============================================================
-           ALBUM VIEWER
-           ============================================================ */
+        /* ALBUM VIEWER */
 
         let currentAlbum = 0;
 
-
         const albumViewer =
-            document.getElementById(
-                "albumViewer"
-            );
-
+            document.getElementById("albumViewer");
 
         const albumImage =
-            document.getElementById(
-                "albumImage"
-            );
-
+            document.getElementById("albumImage");
 
         const lockedScreen =
-            document.getElementById(
-                "lockedScreen"
-            );
-
+            document.getElementById("lockedScreen");
 
         const prevButton =
-            document.getElementById(
-                "prevButton"
-            );
-
+            document.getElementById("prevButton");
 
         const nextButton =
-            document.getElementById(
-                "nextButton"
-            );
-
+            document.getElementById("nextButton");
 
         const albumCounter =
-            document.getElementById(
-                "albumCounter"
-            );
+            document.getElementById("albumCounter");
 
 
-
-        /* ============================================================
-           CHANGE ALBUM
-           ============================================================ */
+        /* CHANGE ALBUM */
 
         function showAlbum(index) {
 
             currentAlbum = index;
 
-
             albumImage.src =
                 albums[currentAlbum];
-
 
             albumImage.alt =
                 "Album " +
                 (currentAlbum + 1);
-
 
             albumCounter.textContent =
                 (currentAlbum + 1) +
                 " / " +
                 albums.length;
 
-
-            /*
-             * Keep the navigation buttons active.
-             */
-
-            prevButton.disabled =
-                false;
-
-            nextButton.disabled =
-                false;
+            prevButton.disabled = false;
+            nextButton.disabled = false;
 
         }
 
 
-
-        /* ============================================================
-           NEXT ALBUM
-           ============================================================ */
+        /* NEXT ALBUM */
 
         function nextAlbum() {
 
@@ -1294,10 +608,7 @@
         }
 
 
-
-        /* ============================================================
-           PREVIOUS ALBUM
-           ============================================================ */
+        /* PREVIOUS ALBUM */
 
         function previousAlbum() {
 
@@ -1314,16 +625,12 @@
         }
 
 
-
-        /* ============================================================
-           BUTTON EVENTS
-           ============================================================ */
+        /* BUTTON EVENTS */
 
         nextButton.addEventListener(
             "click",
             nextAlbum
         );
-
 
         prevButton.addEventListener(
             "click",
@@ -1331,47 +638,28 @@
         );
 
 
-
-        /* ============================================================
-           KEYBOARD NAVIGATION
-           ============================================================ */
+        /* KEYBOARD NAVIGATION */
 
         document.addEventListener(
             "keydown",
             function(event) {
 
-                if (
-                    event.key ===
-                    "ArrowRight"
-                ) {
-
+                if (event.key === "ArrowRight") {
                     nextAlbum();
-
                 }
 
-
-                if (
-                    event.key ===
-                    "ArrowLeft"
-                ) {
-
+                if (event.key === "ArrowLeft") {
                     previousAlbum();
-
                 }
 
             }
         );
 
 
-
-        /* ============================================================
-           SWIPE NAVIGATION
-           ============================================================ */
+        /* SWIPE NAVIGATION */
 
         let touchStartX = 0;
-
         let touchEndX = 0;
-
 
         albumViewer.addEventListener(
             "touchstart",
@@ -1383,7 +671,6 @@
             },
             { passive: true }
         );
-
 
         albumViewer.addEventListener(
             "touchend",
@@ -1402,129 +689,76 @@
         function handleSwipe() {
 
             const swipeDistance =
-                touchEndX -
-                touchStartX;
+                touchEndX - touchStartX;
 
-
-            /*
-             * Ignore very small movements.
-             */
-
-            if (
-                Math.abs(swipeDistance) <
-                50
-            ) {
-
+            if (Math.abs(swipeDistance) < 50) {
                 return;
-
             }
 
+            // Swipe left = next album.
 
-            /*
-             * Swipe left = next album.
-             */
-
-            if (
-                swipeDistance < 0
-            ) {
-
+            if (swipeDistance < 0) {
                 nextAlbum();
-
             }
 
+            // Swipe right = previous album.
 
-            /*
-             * Swipe right = previous album.
-             */
-
-            if (
-                swipeDistance > 0
-            ) {
-
+            if (swipeDistance > 0) {
                 previousAlbum();
-
             }
 
         }
 
 
-
-        /* ============================================================
-           REVEAL ARTWORK
-           ============================================================ */
+        /* REVEAL ARTWORK */
 
         function revealArtwork() {
 
-            albumViewer.classList.add(
-                "revealed"
-            );
-
+            albumViewer.classList.add("revealed");
 
             const countdownWrapper =
-                document.getElementById(
-                    "countdownWrapper"
-                );
+                document.getElementById("countdownWrapper");
 
-
-            countdownWrapper.innerHTML =
-
-                `
+            countdownWrapper.innerHTML = `
                 <div class="reveal-message">
                     ARTWORK REVEALED
                 </div>
-                `;
+            `;
 
         }
 
 
-
-        /* ============================================================
-           COUNTDOWN
-           ============================================================ */
+        /* COUNTDOWN */
 
         function updateCountdown() {
-
 
             const now =
                 new Date().getTime();
 
-
             const distance =
-                REVEAL_DATE.getTime() -
-                now;
+                REVEAL_DATE.getTime() - now;
 
 
+            /* REVEAL DATE HAS ARRIVED */
 
-            /* --------------------------------------------------------
-               REVEAL DATE HAS ARRIVED
-               -------------------------------------------------------- */
-
-            if (
-                distance <= 0
-            ) {
+            if (distance <= 0) {
 
                 revealArtwork();
 
-                clearInterval(
-                    countdownTimer
-                );
+                clearInterval(countdownTimer);
 
                 return;
 
             }
 
 
-
-            /* --------------------------------------------------------
-               CALCULATE TIME
-               -------------------------------------------------------- */
+            /* CALCULATE TIME */
 
             const days =
                 Math.floor(
                     distance /
                     (1000 * 60 * 60 * 24)
                 );
-
 
             const hours =
                 Math.floor(
@@ -1535,7 +769,6 @@
                     (1000 * 60 * 60)
                 );
 
-
             const minutes =
                 Math.floor(
                     (
@@ -1544,7 +777,6 @@
                     ) /
                     (1000 * 60)
                 );
-
 
             const seconds =
                 Math.floor(
@@ -1556,59 +788,32 @@
                 );
 
 
+            /* DISPLAY TIME */
 
-            /* --------------------------------------------------------
-               DISPLAY TIME
-               -------------------------------------------------------- */
+            document.getElementById("days").textContent =
+                String(days).padStart(2, "0");
 
-            document.getElementById(
-                "days"
-            ).textContent =
-                String(days).padStart(
-                    2,
-                    "0"
-                );
+            document.getElementById("hours").textContent =
+                String(hours).padStart(2, "0");
 
+            document.getElementById("minutes").textContent =
+                String(minutes).padStart(2, "0");
 
-            document.getElementById(
-                "hours"
-            ).textContent =
-                String(hours).padStart(
-                    2,
-                    "0"
-                );
-
-
-            document.getElementById(
-                "minutes"
-            ).textContent =
-                String(minutes).padStart(
-                    2,
-                    "0"
-                );
-
-
-            document.getElementById(
-                "seconds"
-            ).textContent =
-                String(seconds).padStart(
-                    2,
-                    "0"
-                );
+            document.getElementById("seconds").textContent =
+                String(seconds).padStart(2, "0");
 
         }
 
 
-
         /* ============================================================
            START
-           ============================================================ */
+
+           IMPORTANT:
+           Initialize countdownTimer BEFORE calling updateCountdown().
+           This prevents the countdownTimer ReferenceError.
+        ============================================================ */
 
         showAlbum(0);
-
-
-        updateCountdown();
-
 
         const countdownTimer =
             setInterval(
@@ -1616,11 +821,10 @@
                 1000
             );
 
+        updateCountdown();
 
 
-        /* ============================================================
-           INITIAL REVEAL CHECK
-           ============================================================ */
+        /* INITIAL REVEAL CHECK */
 
         if (
             new Date().getTime() >=
@@ -1631,10 +835,7 @@
 
         }
 
-
     </script>
 
-
 </body>
-
 </html>
