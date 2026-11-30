@@ -515,138 +515,161 @@
             59
         );
 
+   
+/* ============================================================
+   ALBUM IMAGE PATHS
+   Images are in the same folder as this HTML page.
+============================================================ */
 
-        /* ============================================================
-           IMAGE FOLDER PATH
+const IMAGE_BASE_PATH = "./";
 
-           Use "" if the HTML file and album1.jpeg–album9.jpeg are in
-           the exact same folder.
-           Use "../" if the HTML file is in a subfolder and the
-           images are one level up.
-        ============================================================ */
+const albumFiles = [
+    "album1.jpeg",
+    "album2.jpeg",
+    "album3.jpeg",
+    "album4.jpeg",
+    "album5.jpeg",
+    "album6.jpeg",
+    "album7.jpeg",
+    "album8.jpeg",
+    "album9.jpeg"
+];
 
-        const IMAGE_BASE_PATH = "";
-
-
-        /* ============================================================
-           ALBUM FILES
-        ============================================================ */
-
-        const albumFiles = [
-            "album1.jpeg",
-            "album2.jpeg",
-            "album3.jpeg",
-            "album4.jpeg",
-            "album5.jpeg",
-            "album6.jpeg",
-            "album7.jpeg",
-            "album8.jpeg",
-            "album9.jpeg"
-        ];
-
-        const albums = albumFiles.map(file => `${IMAGE_BASE_PATH}${file}`);
+const albums = albumFiles.map(file => `${IMAGE_BASE_PATH}${file}`);
 
 
-        /* ALBUM VIEWER */
+/* ============================================================
+   ALBUM VIEWER
+============================================================ */
 
-        let currentAlbum = 0;
-        let isRevealed = false;
-        let touchStartX = 0;
-        let touchEndX = 0;
+let currentAlbum = 0;
+let isRevealed = false;
+let touchStartX = 0;
+let touchEndX = 0;
 
-        const albumViewer = document.getElementById("albumViewer");
-        const albumImage = document.getElementById("albumImage");
-        const prevButton = document.getElementById("prevButton");
-        const nextButton = document.getElementById("nextButton");
-        const albumCounter = document.getElementById("albumCounter");
-        const countdownWrapper = document.getElementById("countdownWrapper");
-
-        albumImage.addEventListener("load", () => {
-            albumImage.classList.add("loaded");
-        });
-
-        albumImage.addEventListener("error", () => {
-            console.error("Failed to load image:", albumImage.src);
-            albumImage.classList.add("loaded");
-        });
+const albumViewer = document.getElementById("albumViewer");
+const albumImage = document.getElementById("albumImage");
+const prevButton = document.getElementById("prevButton");
+const nextButton = document.getElementById("nextButton");
+const albumCounter = document.getElementById("albumCounter");
+const countdownWrapper = document.getElementById("countdownWrapper");
 
 
-        /* CHANGE ALBUM */
+/* ============================================================
+   IMAGE LOAD / ERROR HANDLING
+============================================================ */
 
-        function showAlbum(index) {
-            currentAlbum = (index + albums.length) % albums.length;
-            albumImage.classList.remove("loaded");
-            albumImage.src = albums[currentAlbum];
-            albumImage.alt = `Album ${currentAlbum + 1}`;
-            albumCounter.textContent = `${currentAlbum + 1} / ${albums.length}`;
-        }
+albumImage.addEventListener("load", () => {
+    albumImage.classList.add("loaded");
+    console.log("Album image loaded:", albumImage.src);
+});
 
-
-        /* NEXT ALBUM */
-
-        function nextAlbum() {
-            showAlbum(currentAlbum + 1);
-        }
+albumImage.addEventListener("error", () => {
+    albumImage.classList.remove("loaded");
+    console.error("Could not load album image:", albumImage.src);
+});
 
 
-        /* PREVIOUS ALBUM */
+/* ============================================================
+   CHANGE ALBUM
+============================================================ */
 
-        function previousAlbum() {
-            showAlbum(currentAlbum - 1);
-        }
+function showAlbum(index) {
+    currentAlbum = (index + albums.length) % albums.length;
 
+    albumImage.classList.remove("loaded");
 
-        /* BUTTON EVENTS */
+    albumImage.src = albums[currentAlbum];
+    albumImage.alt = `Album ${currentAlbum + 1}`;
 
-        nextButton.addEventListener("click", nextAlbum);
-        prevButton.addEventListener("click", previousAlbum);
-
-
-        /* KEYBOARD NAVIGATION */
-
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "ArrowRight") {
-                nextAlbum();
-            } else if (event.key === "ArrowLeft") {
-                previousAlbum();
-            }
-        });
+    albumCounter.textContent = `${currentAlbum + 1} / ${albums.length}`;
+}
 
 
-        /* SWIPE NAVIGATION */
+/* ============================================================
+   NEXT / PREVIOUS ALBUM
+============================================================ */
 
-        albumViewer.addEventListener("touchstart", (event) => {
-            touchStartX = event.changedTouches[0].screenX;
-        }, { passive: true });
+function nextAlbum() {
+    showAlbum(currentAlbum + 1);
+}
 
-        albumViewer.addEventListener("touchend", (event) => {
-            touchEndX = event.changedTouches[0].screenX;
-            const swipeDistance = touchEndX - touchStartX;
-
-            if (Math.abs(swipeDistance) < 50) {
-                return;
-            }
-
-            if (swipeDistance < 0) {
-                nextAlbum();
-            } else {
-                previousAlbum();
-            }
-        }, { passive: true });
+function previousAlbum() {
+    showAlbum(currentAlbum - 1);
+}
 
 
-        /* REVEAL ARTWORK */
+/* ============================================================
+   BUTTON EVENTS
+============================================================ */
 
-        function revealArtwork() {
-            if (isRevealed) return;
-            isRevealed = true;
-            albumViewer.classList.add("revealed");
-            countdownWrapper.innerHTML = `
-                <div class="reveal-message">
-                    ARTWORK REVEALED
-                </div>
-            `;
-        }
+nextButton.addEventListener("click", nextAlbum);
+prevButton.addEventListener("click", previousAlbum);
+
+
+/* ============================================================
+   KEYBOARD NAVIGATION
+============================================================ */
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") {
+        nextAlbum();
+    } else if (event.key === "ArrowLeft") {
+        previousAlbum();
+    }
+});
+
+
+/* ============================================================
+   MOBILE SWIPE NAVIGATION
+============================================================ */
+
+albumViewer.addEventListener("touchstart", (event) => {
+    touchStartX = event.changedTouches[0].screenX;
+}, { passive: true });
+
+albumViewer.addEventListener("touchend", (event) => {
+    touchEndX = event.changedTouches[0].screenX;
+
+    const swipeDistance = touchEndX - touchStartX;
+
+    if (Math.abs(swipeDistance) < 50) {
+        return;
+    }
+
+    if (swipeDistance < 0) {
+        nextAlbum();
+    } else {
+        previousAlbum();
+    }
+}, { passive: true });
+
+
+/* ============================================================
+   REVEAL ARTWORK
+============================================================ */
+
+function revealArtwork() {
+    if (isRevealed) return;
+
+    isRevealed = true;
+
+    albumViewer.classList.add("revealed");
+
+    countdownWrapper.innerHTML = `
+        <div class="reveal-message">
+            ARTWORK REVEALED
+        </div>
+    `;
+}
+
+
+/* ============================================================
+   LOAD FIRST ALBUM
+============================================================ */
+
+showAlbum(0);
+
 
 
         /* COUNTDOWN */
