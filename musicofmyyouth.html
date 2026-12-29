@@ -1,596 +1,720 @@
+
 <!DOCTYPE html>
 <html lang="en">
-    <head>
+
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    
-    <title>Raíces de América</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-/* --- 1. GLOBAL SETTINGS --- */
-:root {
-    --frame-thickness: clamp(20px, 5vw, 60px); 
-    --wall-color: #F2F1EC;
-    --gold: #d4af37;
-    --slate-black: #1a1a1a;
-}
-
-body {
-    background-color: var(--wall-color);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start; 
-    padding: 30px 20px;
-    min-height: 100vh;
-    margin: 0;
-    box-sizing: border-box;
-}
-
-/* --- 2. THE 3D FRAME --- */
-.frame-wrapper {
-    position: relative;
-    width: 100%;
-    max-width: 800px;
-    box-sizing: border-box;
-    background-color: #fff;
-    padding: 2px;
-    border: 6px solid white;
-    box-shadow: 12px 12px 25px rgba(0,0,0,0.3);
-    border-radius: 2px; 
-    transition: transform 0.3s ease;
-}
-
-.frame-wrapper:hover {
-    transform: translate(-4px, -4px);
-    box-shadow: 20px 20px 40px rgba(0,0,0,0.4);
-}
-
-/* --- 3. THE 12-PIECE PUZZLE GRID (3D Flip) --- */
-.puzzle-grid {
-    display: grid;
-    /* Updated to 4 columns and 3 rows */
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    width: 100%; 
-    /* Flipped aspect ratio to be wider (Landscape) */
-    aspect-ratio: 4000 / 3000; 
-    gap: 2px;
-    background-color: #111;
-    box-shadow: inset 0 10px 20px rgba(0,0,0,0.8);
-    overflow: hidden;
-}
-
-.piece {
-    perspective: 1000px; 
-    cursor: pointer;
-    position: relative;
-    background-color: transparent;
-}
-
-.piece-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-    transform-style: preserve-3d;
-}
-
-/* Flip Trigger */
-.piece.flipped .piece-inner {
-    transform: rotateY(180deg);
-}
-
-.piece-front, .piece-back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-}
-
-/* FRONT: Art Side */
-.piece-front {
-    background-color: #222;
-}
-
-.piece-front img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    opacity: 0; 
-    transition: opacity 0.8s ease;
-}
-
-.label-id {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    color: white;
-    opacity: 0.3;
-    z-index: 2;
-}
-
-/* BACK: Clue Side */
-.piece-back {
-    background-color: #fdfdfd; 
-    color: #222222;
-    transform: rotateY(180deg);
-    padding: 10px;
-    text-align: center;
-    font-family: 'Courier New', monospace;
-    border: 2px solid #eeeeee;
-    box-sizing: border-box;
-    font-size: .6rem;
-    line-height: 1.4;
-}
-
-/* Visibility Logic */
-.unlocked .piece-front img {
-    opacity: 1;
-}
-
-.unlocked .label-id {
-    display: none;
-}
-
-/* Allows flipping only when unlocked */
-.piece.unlocked:active .piece-inner, 
-.piece.unlocked.flipped .piece-inner {
-    transform: rotateY(180deg);
-}
-#homeBtn {
-
-    align-self: flex-end; 
-    /* Pushes button to right side */
-
-    margin: 10px 20px 30px 0;
-    /* Spacing around button */
-
-    padding: 12px 25px;
-    /* Button size */
-
-    background: white;
-    /* White background */
-
-    color: black;
-    /* Black text */
-
-    border: 3px solid black;    
-    /* Thick black border */
-
-    border-radius: 12px;
-    /* Rounded corners */
-
-    font-weight: bold;
-    /* Bold text */
-
-    cursor: pointer;
-    /* Pointer cursor */
-
-    font-size: 1rem;
-    /* Text size */
-
-    transition: transform 0.2s;
-    /* Smooth hover effect */
-}
-
-#homeLink {
-
-    align-self: flex-end;
-    /* Keeps alignment consistent */
-
-    text-decoration: none;
-    /* Removes underline */
-}
-/* --- 4. THE MUSEUM PLAQUE --- */
-.container {
-    width: 90%;
-    max-width: 500px;
-    background-color: var(--slate-black); 
-    border-radius: 2px;
-    padding: 1.5rem;
-    margin-top: 20px; 
-    display: flex;
-    flex-direction: column;
-    align-items: center; 
-    text-align: center;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-    border: 1px solid var(--gold);
-    border-top: 4px solid var(--gold);
-    box-sizing: border-box;
-}
-
-h1 { color: var(--gold); font-size: 0.9rem; margin: 0 0 5px 0; font-family: 'Times New Roman', serif; }
-h2 { color: #fdfdfb; font-size: 1.5rem; margin: 0 0 5px 0; font-family: 'Times New Roman', serif; }
-h3 { color: var(--gold); font-size: 1rem; font-family: "Garamond", serif; font-style: italic; margin: 0; }
-h4  { color: #eae6da; font-size: 1.1rem; font-family: 'Times New Roman', serif; margin: 0; }  
-
-/* --- 5. COUNTDOWN TIMER --- */
-.countdown-wrapper {
-    margin-top: 25px;
-    padding: 20px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-}
-
-.deadline-label {
-    font-family: sans-serif;
-    font-size: 0.7rem;
-    letter-spacing: 2px;
-    color: #666;
-    margin-bottom: 10px;
-}
-
-.countdown {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-}
-
-.time-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 50px;
-}
-
-.time-box span:first-child {
-    font-family: monospace;
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: var(--gold);
-}
-
-.time-box .label {
-    font-size: 0.5rem;
-    text-transform: uppercase;
-    color: #888;
-    margin-top: 4px;
-}
-
-/* --- 6. INTRO OVERLAY --- */
-#introOverlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.95);
-    z-index: 10001;
-    display: flex;
-    color: white;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 40px;
-    transition: opacity 0.5s ease, visibility 0.5s ease;
-}
-
-#viewartBtn {
-    padding: 15px 30px;
-    background-color: var(--slate-black);
-    color: white;
-    border: 1px solid var(--gold);
-    border-radius: 50px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-}
-</style>
-
-</head>
-<body>
-
-    <a href="index.html" id="homeLink">
-        <button id="homeBtn">Home</button>
-    </a>
-
-    <div class="frame-wrapper">
-        <div class="puzzle-grid" id="main-puzzle">
-            
-            <div id="piece-1" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_1_1.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>Listen, Love, Accept! LOVE is stronger than hate!</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-2" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_1_2.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>Exploring our shared heritage.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-3" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_1_3.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>Roots that run deep.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-4" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_1_4.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>Branches reaching for the sun.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-5" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_2_1.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                       <p>The HOPE for brighter futures.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-6" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_2_2.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>Liberty MASKED struggle!</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-7" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_2_3.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>We are all LINKED together.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-8" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_2_4.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>Building a WELCOMING home.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-9" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_3_1.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>A FAMILY'S journey.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-10" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_3_2.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>Give me those wanting to be FREE! Together WE ARE AMERICA!</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-11" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_3_3.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>Reunited through a HUG!</p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="piece-12" class="piece" onclick="if(this.classList.contains('unlocked')) this.classList.toggle('flipped')">
-                <div class="piece-inner">
-                    <div class="piece-front">
-                        <img src="piece_3_4.png"> <div class="label-id">?</div>
-                    </div>
-                    <div class="piece-back">
-                        <p>UNITED, we stop hating!</p>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <div class="container">
-        <h1>This artwork is a collaborative puzzle scattered across the city. Scan the unique QR code on each piece to reveal it. If all pieces aren't discovered by the deadline below, the full artwork will be automatically revealed.</h1>
-        <h2>Raíces de América </h2>
-        <h4>This piece is a call to return to the melting pot that made us great, honoring the promise to welcome all who yearn to breathe free. It challenges us to look past modern divisions and choose to listen, accept, and love one another regardless of race, ethnicity, sexual orientation, political party, or age. By trading blame for a human embrace, we prove that the only thing stronger than hate is love.</h4>
-        <h3>Digital Media <br/> San Francisco City</h3>
-
-        <div class="countdown-wrapper">
-            <p class="deadline-label">REVEAL IN:</p>
-            <div class="countdown" id="countdown">
-                <div class="time-box"><span id="days">00</span><span class="label">Days</span></div>
-                <div class="time-box"><span id="hours">00</span><span class="label">Hours</span></div>
-                <div class="time-box"><span id="minutes">00</span><span class="label">Minutes</span></div>
-                <div class="time-box"><span id="seconds">00</span><span class="label">Seconds</span></div>
-            </div>
-        </div>
-    </div>
-
-
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-
-<script>
-// --- 1. INTRO OVERLAY LOGIC ---
-document.getElementById('viewartBtn')?.addEventListener('click', function() {
-    document.getElementById('introOverlay').classList.add('hidden');
-});
-
-// --- 2. CONFIGURATION ---
-// July 4, 2026 at 7:00 PM (Month 6 = July)
-const REVEAL_DATE = new Date(2026, 6, 4, 19, 0); 
-
-const firebaseConfig = {
-    apiKey: "AIzaSyBakPBYb0ngjOvHr89baflUet6S4d6E7Ec",
-    authDomain: "called0collaborative-art.firebaseapp.com",
-    projectId: "called0collaborative-art",
-    storageBucket: "called0collaborative-art.firebasestorage.app",
-    messagingSenderId: "63650107916",
-    appId: "1:63650107916:web:c0d369519d84d21d759429",
-    measurementId: "G-8GLRF54W15"
-};
-
-// Initialize Firebase
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-
-// --- 3. COUNTDOWN TIMER ---
-function initCountdown() {
-    const daysEl = document.getElementById("days");
-    const hoursEl = document.getElementById("hours");
-    const minsEl = document.getElementById("minutes");
-    const secsEl = document.getElementById("seconds");
-
-    function update() {
-        const now = new Date().getTime();
-        const distance = REVEAL_DATE.getTime() - now;
-
-        if (distance < 0) {
-            const wrapper = document.querySelector(".countdown-wrapper");
-            if (wrapper) wrapper.innerHTML = "<h3>ART REVEALED</h3>";
-            revealAll();
-            return;
+    <title>The Music of My Youth</title>
+
+    <style>
+        :root {
+            --wall-color: #F2F1EC;
+            --gold: #d4af37;
+            --slate-black: #1a1a1a;
         }
 
-        const d = Math.floor(distance / (1000 * 60 * 60 * 24));
-        const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        const s = Math.floor((distance % (1000 * 60)) / 1000);
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
 
-        if (daysEl) daysEl.innerText = String(d).padStart(2, '0');
-        if (hoursEl) hoursEl.innerText = String(h).padStart(2, '0');
-        if (minsEl) minsEl.innerText = String(m).padStart(2, '0');
-        if (secsEl) secsEl.innerText = String(s).padStart(2, '0');
-    }
+        body {
+            background-color: var(--wall-color);
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 20px;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
 
-    setInterval(update, 1000);
-    update();
-}
+        #homeLink {
+            align-self: flex-end;
+            display: inline-block;
+            text-decoration: none;
+            margin: 0 20px 20px 0;
+            padding: 12px 25px;
+            background: white;
+            color: black;
+            border: 3px solid black;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
 
-// --- 4. CORE LOGIC ---
-async function init() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const pieceNum = urlParams.get('piece'); 
-    const project = urlParams.get('project') || 'Raíces'; 
+        #homeLink:hover,
+        #homeLink:focus-visible {
+            transform: scale(1.05);
+        }
 
-    initCountdown();
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
 
-    if (new Date() > REVEAL_DATE) {
-        revealAll();
-    } else {
-        await loadFoundPieces(project);
-    }
+        .frame-wrapper {
+            position: relative;
+            width: min(90vw, 900px);
+            padding: 12px;
+            background: white;
+            border: 6px solid white;
+            box-shadow: 12px 12px 25px rgba(0, 0, 0, 0.3);
+        }
 
-    if (pieceNum) {
-        handleScannedPiece(pieceNum, project);
-    }
-}
+        .album-viewer {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #222;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
 
-async function loadFoundPieces(project) {
-    const snapshot = await db.collection("puzzles")
-        .where("project_id", "==", project)
-        .where("is_found", "==", true)
-        .get();
+        .album-viewer img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
 
-    snapshot.forEach(doc => {
-        const idParts = doc.id.split('-');
-        const num = idParts[idParts.length - 1];
-        unlockPiece(num, false);
-    });
-}
+        .album-viewer.revealed img.loaded {
+            opacity: 1;
+        }
 
-async function handleScannedPiece(num, project) {
-    const docId = `${project}-${num}`; 
-    const docRef = db.collection("puzzles").doc(docId);
+        .locked-screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #222;
+            color: var(--gold);
+            font-family: "Times New Roman", serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: bold;
+            letter-spacing: 5px;
+            text-align: center;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.6);
+            transition: opacity 0.8s ease;
+            z-index: 5;
+        }
 
-    try {
-        const doc = await docRef.get();
-        if (doc.exists) {
-            const data = doc.data();
-            if (data.is_found === false) {
-                await docRef.update({
-                    is_found: true,
-                    found_at: firebase.firestore.FieldValue.serverTimestamp()
-                });
-                unlockPiece(num, true);
-            } else {
-                unlockPiece(num, false);
+        .album-viewer.revealed .locked-screen {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .nav-button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 55px;
+            height: 55px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.65);
+            color: white;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: background 0.2s ease;
+        }
+
+        .nav-button:hover,
+        .nav-button:focus-visible {
+            background: rgba(0,0,0,0.85);
+        }
+
+        .nav-button.left {
+            left: 18px;
+        }
+
+        .nav-button.right {
+            right: 18px;
+        }
+
+        .album-counter {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            width: min(90%, 850px);
+            background: var(--slate-black);
+            border: 1px solid var(--gold);
+            border-top: 4px solid var(--gold);
+            padding: 2rem;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        h2 {
+            margin: 0 0 25px 0;
+            color: #fdfdfb;
+            font-family: "Times New Roman", serif;
+            font-size: 2.2rem;
+            line-height: 1.2;
+        }
+
+        .description {
+            max-width: 780px;
+            margin: 0 auto;
+            color: #eeeeee;
+            font-family: "Times New Roman", serif;
+            font-size: 1.1rem;
+            line-height: 1.65;
+        }
+
+        .description p {
+            margin: 0 0 20px 0;
+        }
+
+        .description .quote {
+            color: var(--gold);
+            font-style: italic;
+            font-size: 1.25rem;
+        }
+
+        .description .emphasis {
+            color: var(--gold);
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        h3 {
+            margin: 20px 0 0 0;
+            color: var(--gold);
+            font-family: Garamond, "Times New Roman", serif;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        .countdown-wrapper {
+            width: 100%;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+        }
+
+        .deadline-label {
+            margin: 0 0 12px 0;
+            color: #cccccc;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .time-box {
+            min-width: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-box span:first-child {
+            color: white;
+            font-family: "Courier New", monospace;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .time-box .label {
+            margin-top: 4px;
+            color: #aaaaaa;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .reveal-message {
+            color: var(--gold);
+            font-family: "Times New Roman", serif;
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px 10px;
+            }
+
+            #homeLink {
+                margin: 0 5px 15px 0;
+                padding: 10px 18px;
+                font-size: 0.9rem;
+            }
+
+            .frame-wrapper {
+                width: 96vw;
+                padding: 4px;
+                border: 4px solid white;
+            }
+
+            .container {
+                width: 96%;
+                padding: 1.3rem;
+            }
+
+            h2 {
+                font-size: 1.7rem;
+            }
+
+            .description {
+                font-size: 1rem;
+            }
+
+            .description .quote {
+                font-size: 1.1rem;
+            }
+
+            .nav-button {
+                width: 45px;
+                height: 45px;
+                font-size: 1.5rem;
+            }
+
+            .nav-button.left {
+                left: 10px;
+            }
+
+            .nav-button.right {
+                right: 10px;
+            }
+
+            .countdown {
+                gap: 8px;
+            }
+
+            .time-box {
+                min-width: 50px;
+            }
+
+            .time-box span:first-child {
+                font-size: 1.3rem;
+            }
+
+            .time-box .label {
+                font-size: 0.5rem;
             }
         }
-    } catch (e) {
-        console.error("Firebase Error:", e);
-    }
-}
+    </style>
+</head>
 
-function unlockPiece(num, isFirst) {
-    if (isFirst) {
-        const statusHeader = document.querySelector('h2');
-        if (statusHeader) statusHeader.innerText = "Piece Discovered!";
-        
-        fetch('https://ntfy.sh/raices-america-discovery-2026', {
-            method: 'POST',
-            body: `Raíces Discovery: Piece #${num} was just found!`
-        }).catch(err => console.error("ntfy error:", err));
-    }
-    
-    const pieceElement = document.getElementById(`piece-${num}`);
-    if (pieceElement) {
-        pieceElement.classList.add('unlocked');
-    }
-}
+<body>
 
-function revealAll() {
-    document.querySelectorAll('.piece').forEach(p => p.classList.add('unlocked'));
-    const statusHeader = document.querySelector('h2');
-    if (statusHeader) statusHeader.innerText = "The hunt has concluded. Art revealed.";
-}
+    <a href="index.html" id="homeLink">Home</a>
 
-init();
-</script>
-   </body> 
+    <main>
+
+        <div class="frame-wrapper">
+
+            <div class="album-viewer" id="albumViewer">
+
+                <img
+                    src="https://raw.githubusercontent.com/TCWRDYNASTY/collaborative_art/main/album1.jpg"
+                    alt="Album 1"
+                    class="album-image"
+                    id="albumImage"
+                >
+
+                <div class="locked-screen" id="lockedScreen">
+                    COMING SOON
+                </div>
+
+                <button
+                    type="button"
+                    class="nav-button left"
+                    id="prevButton"
+                    aria-label="Previous album"
+                >
+                    ‹
+                </button>
+
+                <button
+                    type="button"
+                    class="nav-button right"
+                    id="nextButton"
+                    aria-label="Next album"
+                >
+                    ›
+                </button>
+
+                <div class="album-counter" id="albumCounter">
+                    1 / 9
+                </div>
+
+            </div>
+
+        </div>
+
+        <section class="container" aria-labelledby="pieceTitle">
+
+            <h2 id="pieceTitle">
+                The Music of My Youth
+            </h2>
+
+            <div class="description">
+
+                <p>
+                    Music has a way of taking us back.
+                </p>
+
+                <p>
+                    A song can bring back a person, a place, a summer, a first car, a first love, or a moment we haven't thought about in years.
+                </p>
+
+                <p>
+                    The albums in this piece are part of the soundtrack of my youth — records that meant something to me and helped shape the person I became.
+                </p>
+
+                <p class="emphasis">
+                    The Music of My Youth
+                </p>
+
+                <p>
+                    Each album was chosen for a reason. As this piece comes together, I will share the stories behind the records and why each one holds a place in my memory.
+                </p>
+
+            </div>
+
+            <h3>
+                Print and Acrylic
+                <br>
+                San Francisco California
+            </h3>
+
+            <div class="countdown-wrapper" id="countdownWrapper">
+
+                <p class="deadline-label">
+                    REVEAL IN:
+                </p>
+
+                <div class="countdown" id="countdown">
+
+                    <div class="time-box">
+                        <span id="days">00</span>
+                        <span class="label">Days</span>
+                    </div>
+
+                    <div class="time-box">
+                        <span id="hours">00</span>
+                        <span class="label">Hours</span>
+                    </div>
+
+                    <div class="time-box">
+                        <span id="minutes">00</span>
+                        <span class="label">Minutes</span>
+                    </div>
+
+                    <div class="time-box">
+                        <span id="seconds">00</span>
+                        <span class="label">Seconds</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        /* REVEAL DATE */
+
+        const REVEAL_DATE = new Date(
+            2026,
+            10,
+            14,
+            23,
+            59,
+            59
+        );
+
+
+        /* DIRECT GITHUB IMAGE LOCATION */
+
+        const IMAGE_BASE_PATH =
+            "https://raw.githubusercontent.com/TCWRDYNASTY/collaborative_art/main/";
+
+
+        /* ALL NINE ALBUM COVERS */
+
+        const albumFiles = [
+            "album1.jpg",
+            "album2.jpg",
+            "album3.jpg",
+            "album4.jpg",
+            "album5.jpg",
+            "album6.jpg",
+            "album7.jpg",
+            "album8.jpg",
+            "album9.jpg"
+        ];
+
+        const albums = albumFiles.map(
+            file => `${IMAGE_BASE_PATH}${file}`
+        );
+
+
+        /* ALBUM VIEWER */
+
+        let currentAlbum = 0;
+        let isRevealed = false;
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        const albumViewer =
+            document.getElementById("albumViewer");
+
+        const albumImage =
+            document.getElementById("albumImage");
+
+        const prevButton =
+            document.getElementById("prevButton");
+
+        const nextButton =
+            document.getElementById("nextButton");
+
+        const albumCounter =
+            document.getElementById("albumCounter");
+
+        const countdownWrapper =
+            document.getElementById("countdownWrapper");
+
+
+        /* IMAGE LOAD DETECTION */
+
+        albumImage.addEventListener("load", () => {
+            albumImage.classList.add("loaded");
+        });
+
+        albumImage.addEventListener("error", () => {
+            console.error(
+                "Album cover could not be loaded:",
+                albumImage.src
+            );
+
+            albumImage.classList.remove("loaded");
+
+            albumImage.alt =
+                `Album ${currentAlbum + 1} could not be loaded`;
+        });
+
+
+        /* CHANGE ALBUM */
+
+        function showAlbum(index) {
+
+            currentAlbum =
+                (index + albums.length) % albums.length;
+
+            albumImage.classList.remove("loaded");
+
+            albumImage.src =
+                albums[currentAlbum];
+
+            albumImage.alt =
+                `Album ${currentAlbum + 1}`;
+
+            albumCounter.textContent =
+                `${currentAlbum + 1} / ${albums.length}`;
+
+        }
+
+
+        /* NEXT ALBUM */
+
+        function nextAlbum() {
+            showAlbum(currentAlbum + 1);
+        }
+
+
+        /* PREVIOUS ALBUM */
+
+        function previousAlbum() {
+            showAlbum(currentAlbum - 1);
+        }
+
+
+        /* BUTTON EVENTS */
+
+        nextButton.addEventListener(
+            "click",
+            nextAlbum
+        );
+
+        prevButton.addEventListener(
+            "click",
+            previousAlbum
+        );
+
+
+        /* KEYBOARD NAVIGATION */
+
+        document.addEventListener("keydown", (event) => {
+
+            if (event.key === "ArrowRight") {
+                nextAlbum();
+            }
+
+            else if (event.key === "ArrowLeft") {
+                previousAlbum();
+            }
+
+        });
+
+
+        /* MOBILE SWIPE NAVIGATION */
+
+        albumViewer.addEventListener(
+            "touchstart",
+            (event) => {
+
+                touchStartX =
+                    event.changedTouches[0].screenX;
+
+            },
+            { passive: true }
+        );
+
+
+        albumViewer.addEventListener(
+            "touchend",
+            (event) => {
+
+                touchEndX =
+                    event.changedTouches[0].screenX;
+
+                const swipeDistance =
+                    touchEndX - touchStartX;
+
+                if (Math.abs(swipeDistance) < 50) {
+                    return;
+                }
+
+                if (swipeDistance < 0) {
+                    nextAlbum();
+                } else {
+                    previousAlbum();
+                }
+
+            },
+            { passive: true }
+        );
+
+
+        /* REVEAL ARTWORK */
+
+        function revealArtwork() {
+
+            if (isRevealed) return;
+
+            isRevealed = true;
+
+            albumViewer.classList.add("revealed");
+
+            countdownWrapper.innerHTML = `
+                <div class="reveal-message">
+                    ARTWORK REVEALED
+                </div>
+            `;
+
+        }
+
+
+        /* COUNTDOWN */
+
+        function updateCountdown() {
+
+            const distance =
+                REVEAL_DATE.getTime() - Date.now();
+
+            if (distance <= 0) {
+
+                revealArtwork();
+
+                clearInterval(countdownTimer);
+
+                return;
+
+            }
+
+            const days = Math.floor(
+                distance / (1000 * 60 * 60 * 24)
+            );
+
+            const hours = Math.floor(
+                (distance % (1000 * 60 * 60 * 24)) /
+                (1000 * 60 * 60)
+            );
+
+            const minutes = Math.floor(
+                (distance % (1000 * 60 * 60)) /
+                (1000 * 60)
+            );
+
+            const seconds = Math.floor(
+                (distance % (1000 * 60)) / 1000
+            );
+
+            document.getElementById("days").textContent =
+                String(days).padStart(2, "0");
+
+            document.getElementById("hours").textContent =
+                String(hours).padStart(2, "0");
+
+            document.getElementById("minutes").textContent =
+                String(minutes).padStart(2, "0");
+
+            document.getElementById("seconds").textContent =
+                String(seconds).padStart(2, "0");
+
+        }
+
+
+        /* START WEBSITE */
+
+        showAlbum(0);
+
+        const countdownTimer =
+            setInterval(updateCountdown, 1000);
+
+        updateCountdown();
+
+    </script>
+
+</body>
 </html>
